@@ -166,6 +166,37 @@ if (req.method === "PUT" && req.url.startsWith("/api/books/")) {
     return;
 }
 
+//DELETE /api/books/:id
+//Removes an existing book
+if (req.method === "DELETE" && req.url.startsWith("/api/books/")) {
+
+    const id = Number(req.url.split("/")[3]); //pag-get ng book id sa url and convert to number
+
+    //find the position of the book w/ the matching ID
+    const bookIndex = books.findIndex(book => book.id === id);
+
+    //check if the book exists sa array
+    if (bookIndex === -1) {
+
+        res.statusCode = 404; //if hindi, return stat404
+
+        res.end(JSON.stringify({
+            message: "Book not found"
+        }));
+
+        return;
+    }
+
+    //remove book from the array using its index
+    const deletedBook = books.splice(bookIndex, 1)[0]; //splice() removes item
+
+    res.statusCode = 200; //if success
+
+    res.end(JSON.stringify(deletedBook)); //return the deleted book as JSON
+
+    return;
+}
+
     //If Route not found
     res.statusCode = 404;
 
