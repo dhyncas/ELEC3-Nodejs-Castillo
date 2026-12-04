@@ -109,6 +109,63 @@ const server = http.createServer((req, res) => {     //This function runs whenev
         return;
     }
 
+//PUT /api/books/:id
+//Updates an existing book
+if (req.method === "PUT" && req.url.startsWith("/api/books/")) {
+
+    //get the book ID from url and convert it sa number
+    const id = Number(req.url.split("/")[3]);
+
+    //find the book that matches the given ID
+    const book = books.find(book => book.id === id);
+
+    //check if the book exists
+    if (!book) {
+
+        res.statusCode = 404; //if doesn't, return status 404
+
+        res.end(JSON.stringify({
+            message: "Book not found"
+        }));
+
+        return;
+    }
+
+    let body = "";
+
+    //Read the request body
+    req.on("data", chunk => {
+        body += chunk;
+    });
+
+    //Process the body when all data has been received
+    req.on("end", () => {
+
+        try {
+
+            const updatedBook = JSON.parse(body); //convert JSON text into JavaScr object
+
+            //Update the book information
+            book.title = updatedBook.title;
+            book.author = updatedBook.author;
+
+            res.statusCode = 200; //means successful
+
+            res.end(JSON.stringify(book)); //return the updated book as JSON
+
+        } catch (error) {
+
+            res.statusCode = 400; //400 means the req contains invalid JSON
+
+            res.end(JSON.stringify({
+                message: "Invalid JSON data"
+            }));
+        }
+    });
+
+    return;
+}
+
     //If Route not found
     res.statusCode = 404;
 
