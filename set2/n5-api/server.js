@@ -67,6 +67,48 @@ const server = http.createServer((req, res) => {     //This function runs whenev
         return;
     }
 
+//POST /api/books
+    //Adds a new book
+    if (req.method === "POST" && req.url === "/api/books") {
+
+        let body = "";
+
+        // Read the request body
+        req.on("data", chunk => {
+            body += chunk;
+        });
+
+        //Process the body when all data has been received
+        req.on("end", () => {
+
+            try {
+
+                //Convert JSON text into a JavaScript object
+                const newBook = JSON.parse(body);
+
+                //Add the new book to the array
+                books.push(newBook);
+
+                //Status 201 means a new resource was created
+                res.statusCode = 201;
+
+                //Return the new book
+                res.end(JSON.stringify(newBook));
+
+            } catch (error) {
+
+                //Status 400 means the request data is invalid
+                res.statusCode = 400;
+
+                res.end(JSON.stringify({
+                    message: "Invalid JSON data"
+                }));
+            }
+        });
+
+        return;
+    }
+
     //If Route not found
     res.statusCode = 404;
 
