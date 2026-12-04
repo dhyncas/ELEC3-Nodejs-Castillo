@@ -30,18 +30,54 @@ const books = [
 //Create the HTTP server
 const server = http.createServer((req, res) => {     //This function runs whenever the server receives a request
 
-    //Set the response status to 200 (OK)
-    //Set the response content type to JSON
-    res.writeHead(200, {
-        "Content-Type": "application/json" 
-    });
+    //Specifies JSON as the response format.
+    res.setHeader("Content-Type", "application/json");
 
-    res.end(JSON.stringify(books));
+    //Get /api/books - get all books
+    if (req.method === "GET" && req.url === "/api/books") {
+
+        res.statusCode = 200;                //200 successful req
+        res.end(JSON.stringify(books));        //send all books as JSON
+
+        return;
+    }
+
+    //GET /api/books/:id
+    //returns one book using its id
+    if (req.method === "GET" && req.url.startsWith("/api/books/")) {
+
+        const id = Number(req.url.split("/")[3]);  //get the id from URL and convert sa number
+
+        const book = books.find(book => book.id === id); //Find the book that matches the given ID
+
+        if (book) {
+
+            res.statusCode = 200;           //if book exists
+            res.end(JSON.stringify(book));
+
+        } else {
+
+            res.statusCode = 404;           //if book doesn't exist
+
+            res.end(JSON.stringify({
+                message: "Book not found"
+            }));
+        }
+
+        return;
+    }
+
+    //If Route not found
+    res.statusCode = 404;
+
+    res.end(JSON.stringify({
+        message: "Route not found"
+    }));
 });
 
 //Start the server
 const PORT = 8000;      //port number for the server
 
 server.listen(PORT, () => {
-    console.log(`N5 API server running at http://localhost:${PORT}`);
+    console.log(`N5 API server running at http://localhost:${PORT}`);   //display a message when the serve start successfully
 });
